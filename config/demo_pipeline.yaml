@@ -1,0 +1,11 @@
+source: demo_src
+target: demo_tgt
+keys: [txn_id]
+tolerance: 0.01
+code_path: demo/pipeline          # the pipeline repo that builds the target
+run_log: demo/run_log.jsonl       # the scheduler's execution history
+columns:
+  txn_date: date
+  type: string
+  amount: number
+  store_id: string

@@ -115,6 +115,14 @@ Expect `"missing_in_target": 1729` and `"status": "FAIL"`. The gift card data ha
 ```
 Then run `/reconcile config/paysim.yaml --duckdb data/paysim.duckdb`.
 
+**Root-cause test (no Databricks, no download).** This builds a small pipeline with real git commits and a scheduler run log, with known bugs planted in it:
+```bash
+.venv/bin/python scripts/make_demo_pipeline.py demo
+```
+- The answer key is printed to your terminal only. Don't paste it to the agent.
+- Then run `/reconcile config/demo_pipeline.yaml --duckdb demo/demo.duckdb`.
+- The agent should name the commit or run behind each mismatch and prove it with filter checks.
+
 ## Where the output goes
 
 - **Word report:** `reports/<table>_<date>.docx`. Each run produces one. It contains:
