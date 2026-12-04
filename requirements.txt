@@ -3,3 +3,4 @@ pyyaml
 duckdb
 pytest
 databricks-sdk
+python-docx

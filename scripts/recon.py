@@ -1,5 +1,5 @@
 """Compare a source table with a target table. Read-only: returns counts, never row values."""
-import json, os, re, sys
+import datetime, json, os, re, sys
 import yaml
 
 NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*){0,2}$")
@@ -60,7 +60,8 @@ def reconcile(cfg, run_any):
     where = cfg.get("filter") or "1=1"  # trusted: written by whoever owns the table
     tol = cfg.get("tolerance", 0.01)
     k = ", ".join(keys)
-    out = {"source": src, "target": tgt, "filter": where}
+    out = {"source": src, "target": tgt, "filter": where,
+           "run_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
 
     a, b = column_types(run, src), column_types(run, tgt)
     out["schema"] = {"only_in_source": sorted(a.keys() - b.keys()),
@@ -162,4 +163,8 @@ if __name__ == "__main__":
         runner = lambda q: db.execute(q).fetchall()
     else:
         runner = databricks_runner()
-    print(json.dumps(reconcile(config, runner), indent=2, default=str))
+    text = json.dumps(reconcile(config, runner), indent=2, default=str)
+    if "--out" in sys.argv:  # also save the result, for make_doc.py
+        with open(sys.argv[sys.argv.index("--out") + 1], "w") as f:
+            f.write(text)
+    print(text)

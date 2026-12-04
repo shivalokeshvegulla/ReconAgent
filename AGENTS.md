@@ -8,7 +8,7 @@
 - Use .venv/bin/python for every script (Windows: .venv\Scripts\python).
 - Never read .env or files in data/, and never print credentials.
 - Never run scripts/probe_write.py: only the human runs it.
-- Allowed commands: the venv python on scripts/recon.py and scripts/history.py, pytest, git log. Ask before anything else.
+- Allowed commands: the venv python on scripts/recon.py, scripts/history.py and scripts/make_doc.py, pytest, git log. Ask before anything else.
 - Every number in a report must come from script output.
 - Label causes Confirmed, Likely or Unknown. Unknown is an acceptable answer.
 - Run .venv/bin/pytest -q after changing anything in scripts/.

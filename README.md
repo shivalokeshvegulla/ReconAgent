@@ -92,6 +92,7 @@ Expect `"missing_in_target": 1729` and `"status": "FAIL"`. The gift card data ha
        "allow": [
          "command(.venv/bin/python scripts/recon.py)",
          "command(.venv/bin/python scripts/history.py)",
+         "command(.venv/bin/python scripts/make_doc.py)",
          "command(.venv/bin/pytest)",
          "command(git log)",
          "command(git -C)"
@@ -116,7 +117,21 @@ Then run `/reconcile config/paysim.yaml --duckdb data/paysim.duckdb`.
 
 ## Where the output goes
 
-- **Reports:** `reports/<table>_<date>.md`. These stay on the device that ran them and are not in Git.
+- **Word report:** `reports/<table>_<date>.docx`. Each run produces one. It contains:
+  1. a plain-English summary for managers, with key numbers and a PASS/FAIL verdict;
+  2. what was compared;
+  3. counts side by side;
+  4. schema differences;
+  5. mismatches per column, with what each category means;
+  6. findings, with causes labelled Confirmed, Likely or Unknown;
+  7. recommendations;
+  8. the investigation evidence;
+  9. the SQL that would prove each cause.
+- **The files behind it**, also in `reports/`:
+  - `<table>_<date>.json`: the raw numbers from `recon.py`. Every number in the document comes from here.
+  - `<table>_<date>_findings.json`: the agent's explanations.
+  - To rebuild the document without AI: `.venv/bin/python scripts/make_doc.py <config> <result.json> <findings.json> <out.docx>`.
+- Reports stay on the device that ran them and are not in Git, because they describe your data.
 - **The AI's reply:** the verdict, the top 3 findings and the report path.
 - **Audit trail:** Databricks → SQL Warehouses → **Query History**, filtered by the service principal. It shows every query the agent ran.
 
