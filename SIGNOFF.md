@@ -35,7 +35,7 @@ Two layers protect the data:
 
 ## C. What reaches the model (for security review)
 
-The model is Claude, used through Claude Code.
+The model is Claude, used through Claude Code. The same workflow can also run in Google Antigravity. There the same data goes to Google's model instead, so security approval is needed for each tool used. Antigravity's command permissions live in its own settings, not in this repo (see README step 5).
 
 **Sent to the model**
 - From `recon.py`:

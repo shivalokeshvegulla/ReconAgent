@@ -1,0 +1,15 @@
+# Data reconciliation agent
+- Compares a source table with a target table in Databricks. Read-only, always.
+- Think first: state assumptions and ask when unclear.
+- Simplicity first: the least code that solves the problem, nothing speculative.
+- Surgical changes: touch only what the task needs.
+- Goal driven: define how to verify, then loop until it passes.
+- Run checks only through scripts/recon.py. Do not write ad hoc queries that return rows.
+- Use .venv/bin/python for every script (Windows: .venv\Scripts\python).
+- Never read .env or files in data/, and never print credentials.
+- Never run scripts/probe_write.py: only the human runs it.
+- Allowed commands: the venv python on scripts/recon.py and scripts/history.py, pytest, git log. Ask before anything else.
+- Every number in a report must come from script output.
+- Label causes Confirmed, Likely or Unknown. Unknown is an acceptable answer.
+- Run .venv/bin/pytest -q after changing anything in scripts/.
+- The /reconcile skill exists twice: .claude/skills/reconcile/SKILL.md (Claude Code) and .agents/skills/reconcile/SKILL.md (Antigravity). Keep them identical.
