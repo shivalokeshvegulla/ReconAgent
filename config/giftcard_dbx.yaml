@@ -1,0 +1,13 @@
+source: workspace.recon_poc.pos_src
+target: workspace.recon_poc.proc_tgt
+history_table: workspace.recon_poc.proc_raw   # proc_tgt is a view; Delta history lives on the table
+keys: [transaction_id]
+tolerance: 0.01
+code_path: .
+columns:
+  amount: number
+  timestamp: date
+  card_id: string
+  transaction_type: string
+  terminal_id: string
+  store_id: string

@@ -1,0 +1,12 @@
+# Data reconciliation agent
+- Compares a source table with a target table in Databricks. Read-only, always.
+- Think first: state assumptions and ask when unclear.
+- Simplicity first: the least code that solves the problem, nothing speculative.
+- Surgical changes: touch only what the task needs.
+- Goal driven: define how to verify, then loop until it passes.
+- Run checks only through scripts/recon.py. Do not write ad hoc queries that return rows.
+- Use .venv/bin/python for every script (there is no `python` command on this Mac).
+- Never read .env or print credentials.
+- Every number in a report must come from script output.
+- Label causes Confirmed, Likely or Unknown. Unknown is an acceptable answer.
+- Run .venv/bin/pytest -q after changing anything in scripts/.

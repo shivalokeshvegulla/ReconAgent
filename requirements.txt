@@ -1,0 +1,5 @@
+databricks-sql-connector
+pyyaml
+duckdb
+pytest
+databricks-sdk

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/bin/python scripts/recon.py:*)",
+      "Bash(.venv/bin/python scripts/history.py:*)",
+      "Bash(.venv/bin/pytest:*)",
+      "Bash(git -C:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": ["Read(./.env)", "Read(./data/**)", "Bash(.venv/bin/python scripts/probe_write.py:*)"]
+  }
+}

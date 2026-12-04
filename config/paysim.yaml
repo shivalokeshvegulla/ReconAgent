@@ -1,0 +1,11 @@
+source: paysim_src
+target: paysim_tgt
+keys: [txn_id]
+tolerance: 0.01
+code_path: .
+columns:
+  txn_date: date
+  type: string
+  amount: number
+  nameDest: string
+  isFraud: number
