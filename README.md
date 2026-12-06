@@ -52,7 +52,7 @@ py -m venv .venv
 .venv\Scripts\pytest -q
 ```
 
-Expect `5 passed`. On Windows, also change `.venv/bin/python` to `.venv\Scripts\python` in both `SKILL.md` files.
+Expect `7 passed`. On Windows, also change `.venv/bin/python` to `.venv\Scripts\python` in both `SKILL.md` files.
 
 **3. Credentials (never committed)**
 

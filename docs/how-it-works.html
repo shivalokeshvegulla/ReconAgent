@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recon Agent A to Z</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference document to explain the agent to a manager, scanned and re-read
+   IDEA a sports-federation style report: a sky band with the verdict and tally, then numbered-free sections that each state their point
+   PICTURE the whole system drawn as one route: you, harness, model, tools, Databricks, reports
+   COLOUR sky #4fb3e8 field, white, ink #10223a, orange #ff7a1a for what matters; night #0b1726
+   TYPE Outfit 600 for headings, Inter for text, JetBrains Mono for code
+   LAYOUT sky band with finding left and tally right, diagram full width beneath; then calm sections at 1100px; stack under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mut:light-dark(#4a5b70,#9fb2c7);--sky:light-dark(#4fb3e8,#123d5c);--skyink:light-dark(#0b1d33,#e6f3fc);--card:light-dark(#f2f8fc,#112338);--line:light-dark(#d3e2ee,#24405c);--acc:#ff7a1a;--ok:light-dark(#1b7f4b,#5fd39a);--part:light-dark(#b35400,#ffab5e);--code:light-dark(#f4f6f8,#0f1d2e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);margin:0 0 14px}
+h2{font-size:clamp(26px,3vw,34px);margin:0 0 10px}
+h3{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 14px;max-width:72ch}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink)}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.lead{font-size:19px;max-width:60ch}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tally div{background:var(--bg);color:var(--ink);border-radius:10px;padding:14px}
+.tally b{display:block;font:600 clamp(32px,4vw,44px)/1 Outfit,sans-serif}
+.tally span{font-size:14px;color:var(--mut)}
+.pic{background:var(--bg);color:var(--ink);border-radius:14px;margin-top:28px;padding:14px;overflow-x:auto}
+.pic svg{display:block;width:100%;min-width:640px;height:auto}
+.bx{fill:var(--card);stroke:currentColor;stroke-width:1.4}
+.hot{fill:color-mix(in srgb,var(--acc) 16%,var(--bg));stroke:var(--acc);stroke-width:2}
+.ln{stroke:currentColor;stroke-width:1.6;fill:none}
+.lna{stroke:var(--acc);stroke-width:2;fill:none}
+svg text{fill:currentColor;font:13px Inter,sans-serif}
+svg .t{font:600 15px Outfit,sans-serif}
+svg .s{font-size:12px;fill:var(--mut)}
+nav.scroll{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:20px;border:1px solid var(--line)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--acc);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section{border-bottom:1px solid var(--line)}
+.kick{color:var(--mut);font-size:17px;max-width:72ch;margin-bottom:22px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+.tbl{overflow-x:auto}
+.y{color:var(--ok);font-weight:600;white-space:nowrap}
+.p{color:var(--part);font-weight:600;white-space:nowrap}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 16px;line-height:1.5;overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.panel h3{margin-top:0}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.steps>li::before{content:counter(s);font:600 26px/1 Outfit,sans-serif;color:var(--acc)}
+.steps p{margin-bottom:8px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:6px 0 20px;padding:0;list-style:none}
+.chain li{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;position:relative}
+.chain li b{display:block;font-family:Outfit,sans-serif;font-size:16px;margin-bottom:4px}
+.ladder{list-style:none;padding:0;margin:0 0 16px}
+.ladder li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.ladder li code{justify-self:start}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap}
+.tc{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tl{background:color-mix(in srgb,var(--part) 18%,transparent);color:var(--part)}
+.tu{background:color-mix(in srgb,var(--mut) 20%,transparent);color:var(--mut)}
+.layers{list-style:none;padding:0;margin:0}
+.layers li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.layers b{font-family:Outfit,sans-serif;font-size:17px}
+.qa details{border-top:1px solid var(--line);padding:12px 0}
+.qa summary{cursor:pointer;font-weight:600;font-size:17px;list-style-position:outside}
+.qa summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.qa details p{margin:10px 0 4px}
+.cmd{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cmd code{font-size:13px}
+button.cp{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.cp:hover,button.cp:focus-visible{border-color:var(--acc);outline:none}
+.note{font-size:14px;color:var(--mut)}
+figure{margin:0 0 18px}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.fig2{overflow-x:auto}
+.fig2 svg{display:block;width:100%;min-width:560px;height:auto}
+@media(max-width:860px){.head,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}.ladder li,.layers li{grid-template-columns:minmax(0,1fr);gap:4px}.cmd{grid-template-columns:minmax(0,1fr) auto}.cmd span{grid-column:1/-1}.tally b{font-size:30px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<div class="head">
+<div>
+<h1>The Recon Agent, from A to Z</h1>
+<p class="lead">Python measures, the AI investigates and explains. Scripts run read-only SQL in Databricks and return counts. The AI reads those counts, looks through Git, Delta and scheduler history for the cause, tests its guesses with more counts, and writes a Word report. Every number comes from a script; the AI writes only the explanation.</p>
+</div>
+<div>
+<p style="margin-bottom:8px;font-weight:600">The six capabilities in the original idea</p>
+<div class="tally">
+<div><b>4</b><span>fully covered</span></div>
+<div><b>2</b><span>partly covered</span></div>
+<div><b>0</b><span>missing</span></div>
+</div>
+</div>
+</div>
+
+<figure class="pic">
+<svg viewBox="0 0 980 430" role="img" aria-label="The system: you start the run in the harness, the harness loops with the model, runs the tools, the tools query Databricks read-only and read Git and run logs, and write reports.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7a1a"/></marker></defs>
+<rect class="bx" x="10" y="165" width="130" height="86" rx="10"/>
+<text class="t" x="75" y="200" text-anchor="middle">You</text>
+<text class="s" x="75" y="222" text-anchor="middle">type /reconcile</text>
+<rect class="bx" x="230" y="10" width="240" height="92" rx="10"/>
+<text class="t" x="350" y="42" text-anchor="middle">Model (the LLM)</text>
+<text class="s" x="350" y="64" text-anchor="middle">Claude or Gemini: reads results,</text>
+<text class="s" x="350" y="82" text-anchor="middle">decides the next step, writes text</text>
+<rect class="hot" x="230" y="150" width="240" height="120" rx="10"/>
+<text class="t" x="350" y="180" text-anchor="middle">Harness</text>
+<text class="s" x="350" y="202" text-anchor="middle">Claude Code or Antigravity</text>
+<text class="s" x="350" y="222" text-anchor="middle">loads AGENTS.md and SKILL.md,</text>
+<text class="s" x="350" y="242" text-anchor="middle">runs the loop, checks permissions</text>
+<rect class="bx" x="540" y="150" width="200" height="120" rx="10"/>
+<text class="t" x="640" y="180" text-anchor="middle">Tools</text>
+<text class="s" x="640" y="202" text-anchor="middle">recon.py, history.py</text>
+<text class="s" x="640" y="222" text-anchor="middle">make_doc.py, git log</text>
+<text class="s" x="640" y="242" text-anchor="middle">read and write files</text>
+<rect class="bx" x="810" y="40" width="160" height="110" rx="10"/>
+<text class="t" x="890" y="72" text-anchor="middle">Databricks</text>
+<text class="s" x="890" y="94" text-anchor="middle">SQL warehouse</text>
+<text class="s" x="890" y="112" text-anchor="middle">Unity Catalog</text>
+<text class="s" x="890" y="130" text-anchor="middle">read-only login</text>
+<rect class="bx" x="810" y="200" width="160" height="80" rx="10"/>
+<text class="t" x="890" y="232" text-anchor="middle">Git, run log</text>
+<text class="s" x="890" y="254" text-anchor="middle">code and run history</text>
+<rect class="bx" x="540" y="330" width="200" height="86" rx="10"/>
+<text class="t" x="640" y="362" text-anchor="middle">reports/</text>
+<text class="s" x="640" y="384" text-anchor="middle">result.json, findings.json</text>
+<text class="s" x="640" y="402" text-anchor="middle">the Word report</text>
+<line class="ln" x1="140" y1="195" x2="226" y2="195" marker-end="url(#ar)"/>
+<text x="183" y="186" text-anchor="middle" class="s">request</text>
+<line class="ln" x1="230" y1="228" x2="144" y2="228" marker-end="url(#ar)"/>
+<text x="183" y="246" text-anchor="middle" class="s">answer</text>
+<line class="ln" x1="320" y1="150" x2="320" y2="106" marker-end="url(#ar)"/>
+<text x="314" y="132" text-anchor="end" class="s">context + results</text>
+<line class="ln" x1="380" y1="102" x2="380" y2="146" marker-end="url(#ar)"/>
+<text x="386" y="132" class="s">tool call</text>
+<line class="lna" x1="470" y1="200" x2="536" y2="200" marker-end="url(#ao)"/>
+<text x="503" y="191" text-anchor="middle" class="s">runs</text>
+<line class="ln" x1="540" y1="235" x2="474" y2="235" marker-end="url(#ar)"/>
+<text x="507" y="254" text-anchor="middle" class="s">output</text>
+<path class="lna" d="M740 172 C775 172 775 110 806 110" marker-end="url(#ao)"/>
+<text x="770" y="96" text-anchor="middle" class="s">SELECT only</text>
+<path class="ln" d="M810 132 C780 132 780 190 744 190" marker-end="url(#ar)"/>
+<text x="776" y="178" text-anchor="middle" class="s">counts</text>
+<line class="ln" x1="740" y1="245" x2="806" y2="245" marker-end="url(#ar)"/>
+<line class="ln" x1="640" y1="270" x2="640" y2="326" marker-end="url(#ar)"/>
+<text x="648" y="302" class="s">writes</text>
+</svg>
+<figcaption>The model never touches Databricks. It asks the harness to run a script; the script connects with a read-only login and returns counts, which go back to the model.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#coverage">Coverage</a><a href="#agents">How agents work</a><a href="#start">Starting it</a><a href="#run">A run, step by step</a><a href="#connect">Databricks connection</a><a href="#checks">The checks in SQL</a><a href="#investigate">Root cause</a><a href="#report">The report</a><a href="#guardrails">Guardrails</a><a href="#code">Codebase tour</a><a href="#commands">Commands</a><a href="#limits">Limits</a><a href="#qa">Manager Q&amp;A</a>
+</nav>
+
+<main>
+<section class="band" id="coverage"><div class="wrap">
+<h2>Every capability in the idea is checked; two are only partly covered</h2>
+<p class="kick">This is the original list from the idea, with what the agent does for each and the proof that it works.</p>
+<div class="tbl">
+<table class="stack">
+<thead><tr><th>Capability</th><th>Status</th><th>How the agent does it</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>Compare record, distinct, null and duplicate counts</td><td class="y">Covered</td><td>One SQL query per side gives rows, and for each configured column the distinct count, null count and (for numbers) the sum. A second query counts keys that appear more than once.</td><td>Gift card run: 25,500 source rows against 23,750 target rows; 259 and 238 duplicate keys. Matched the guide's baseline and hand-written SQL.</td></tr>
+<tr><td>Identify missing records and column-level mismatches</td><td class="y">Covered</td><td>Anti-joins count keys missing from the target and extra in the target. Rows whose key is unique on both sides are paired and every configured column is compared.</td><td>1,729 missing, 0 extra, 23,251 rows compared. Caveat: rows with duplicate keys (259 keys here) get no value check, and the report says so.</td></tr>
+<tr><td>Categorise date conversions, data type mismatches and null handling</td><td class="y">Covered</td><td>Each differing value gets one label: <code>missing_value</code>, <code>rounding</code>, <code>decimal_shift</code>, <code>unreadable_date</code>, <code>same_day_different_time</code>, <code>case_or_spaces</code> or <code>different</code>. Type changes come from comparing <code>DESCRIBE</code> on both tables.</td><td>Gift card: 451 decimal shifts, 28 rounding, 22,538 same-day time differences, 713 different-day. PaySim test: 7 of 7 planted defects found. Demo: a decimal(12,2) to decimal(18,2) type change found.</td></tr>
+<tr><td>Categorise aggregation differences</td><td class="p">Partly</td><td>Totals (SUM per number column, counts, distincts) are compared for the whole table. There is no built-in GROUP BY breakdown. The agent gets one by running filtered checks (per type, per day, per terminal).</td><td>Gift card: 21 filter checks showed the decimal shifts sit in one transaction type only. A config option for group-by totals would close this gap.</td></tr>
+<tr><td>Correlate mismatches with code changes and execution history</td><td class="p">Partly</td><td>Reads <code>git log -p</code> on the pipeline code, Delta <code>DESCRIBE HISTORY</code> on the table, and a scheduler run log; builds a timeline and proves each cause with a filter check.</td><td>Demo pipeline, blind test: 3 of 3 causes Confirmed with the right commit or run id, both decoy commits ruled out. Real Databricks Jobs or Airflow history is not wired in yet; a run-log file stands in for it.</td></tr>
+<tr><td>Generate reports with possible causes and recommendations</td><td class="y">Covered</td><td>A Word report: verdict, manager summary, counts side by side, schema, mismatches with meanings, findings labelled Confirmed, Likely or Unknown, recommendations, evidence and proof SQL.</td><td><code>reports/proc_tgt_2026-12-04.docx</code> and the demo report. Numbers in the document are copied from the script's JSON by code, not typed by the AI.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>The expected benefits</h3>
+<p><b>Improved data accuracy:</b> shown on planted defects (PaySim 7 of 7, demo 3 of 3 causes) and on real defects in the gift card data. <b>Reduced manual effort:</b> likely, because one command replaces the queries, the history digging and the write-up, but not measured yet; time one manual reconciliation against one agent run to get a number. <b>Confidence in data quality:</b> every finding carries a label and a SQL query anyone can run to check it.</p>
+</div></section>
+
+<section class="band" id="agents"><div class="wrap">
+<h2>An agent is a model that can use tools in a loop</h2>
+<p class="kick">A language model on its own only produces text. It cannot run a query or open a file. An agent adds three things around it: tools it may ask for, a program that runs those tools, and instructions that give it a job.</p>
+<div class="cols">
+<div>
+<h3>The four parts, and where each lives here</h3>
+<table>
+<thead><tr><th>Part</th><th>What it is</th><th>In this project</th></tr></thead>
+<tbody>
+<tr><td><b>Model</b></td><td>The LLM. Reads everything so far and decides the next step.</td><td>Claude in Claude Code; Gemini or another model in Antigravity.</td></tr>
+<tr><td><b>Tools</b></td><td>Actions the model can request: run a command, read or write a file.</td><td>Bash running our scripts and <code>git log</code>; file read and write.</td></tr>
+<tr><td><b>Harness</b></td><td>The program that calls the model, runs the tools it asks for, and enforces permissions.</td><td>Claude Code, or Google Antigravity.</td></tr>
+<tr><td><b>Instructions</b></td><td>Standing rules plus the procedure for this job.</td><td><code>AGENTS.md</code> (rules) and <code>SKILL.md</code> (the 7-step /reconcile procedure).</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="fig2">
+<svg viewBox="0 0 560 330" role="img" aria-label="The agent loop: the model reads its context and either answers or asks for a tool; the harness checks permission and runs the tool; the result is added to the context; repeat until the model answers without a tool call.">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="bx" x="180" y="10" width="200" height="70" rx="10"/>
+<text class="t" x="280" y="40" text-anchor="middle">Model reads context</text>
+<text class="s" x="280" y="62" text-anchor="middle">rules, skill, request, results</text>
+<rect class="bx" x="370" y="130" width="180" height="70" rx="10"/>
+<text class="t" x="460" y="160" text-anchor="middle">Asks for a tool</text>
+<text class="s" x="460" y="182" text-anchor="middle">"run recon.py config"</text>
+<rect class="hot" x="180" y="250" width="200" height="70" rx="10"/>
+<text class="t" x="280" y="280" text-anchor="middle">Harness runs it</text>
+<text class="s" x="280" y="302" text-anchor="middle">if permissions allow</text>
+<rect class="bx" x="10" y="130" width="180" height="70" rx="10"/>
+<text class="t" x="100" y="160" text-anchor="middle">Result added</text>
+<text class="s" x="100" y="182" text-anchor="middle">script output, as text</text>
+<path class="ln" d="M380 60 C440 60 460 90 460 126" marker-end="url(#ar2)"/>
+<path class="ln" d="M460 200 C460 245 430 285 384 285" marker-end="url(#ar2)"/>
+<path class="ln" d="M180 285 C130 285 100 245 100 204" marker-end="url(#ar2)"/>
+<path class="ln" d="M100 130 C100 90 120 60 176 60" marker-end="url(#ar2)"/>
+<text x="280" y="160" text-anchor="middle" class="s">repeats until the model</text>
+<text x="280" y="178" text-anchor="middle" class="s">answers with no tool call</text>
+</svg>
+<figcaption>One run of /reconcile goes round this loop dozens of times: the first check, git log, history, each filter check, writing two files, building the report.</figcaption>
+</figure>
+</div>
+<h3>What the model actually sees</h3>
+<p>Each time round, the harness sends the model the whole conversation so far: the harness's own system instructions, <code>AGENTS.md</code>, the skill text, your request, and every tool call and result. The model replies with either text or a structured tool request such as "run <code>.venv/bin/python scripts/recon.py config/giftcard_dbx.yaml --out ...</code>". The harness runs it, captures the output (here, the JSON of counts) and adds it to the conversation. The model has no memory between runs: what it knows is what is in that conversation, and what lasts is what gets written to files.</p>
+<p>That is why the design works: the model is good at reading results, forming a hypothesis, choosing the next check and explaining; Python is good at exact counting. Each does only its own part.</p>
+</div></section>
+
+<section class="band" id="start"><div class="wrap">
+<h2>Starting it means opening the folder and typing one command</h2>
+<p class="kick">There is no server to start. The agent exists only while the harness is open in this folder.</p>
+<div class="cols">
+<div class="panel">
+<h3>Claude Code</h3>
+<ol>
+<li>Open the <code>recon-agent</code> folder in Claude Code (desktop app, terminal <code>claude</code>, or IDE).</li>
+<li>At session start it loads <code>CLAUDE.md</code>, which imports <code>AGENTS.md</code>: the rules are now in the model's context.</li>
+<li>It finds <code>.claude/skills/reconcile/SKILL.md</code>. Only the skill's name and one-line description are loaded at first.</li>
+<li>It applies <code>.claude/settings.json</code>: which commands run without asking, and which are denied (reading <code>.env</code>, <code>data/</code>, running <code>probe_write.py</code>).</li>
+<li>You type <code>/reconcile config/giftcard_dbx.yaml</code>. The full skill text is loaded, <code>$ARGUMENTS</code> becomes the config path, and the loop starts.</li>
+</ol>
+</div>
+<div class="panel">
+<h3>Google Antigravity</h3>
+<ol>
+<li>File, Open Folder, the cloned <code>ReconAgent</code> folder.</li>
+<li>It loads <code>AGENTS.md</code> directly and the identical skill from <code>.agents/skills/reconcile/</code>.</li>
+<li>Permissions live in Antigravity's own settings on each device, not in the repo. Set Request Review and add the allow and deny rules from the README.</li>
+<li>Approve network access when the agent runs <code>recon.py</code>: the default terminal sandbox has none.</li>
+<li>Type <code>/reconcile config/giftcard_dbx.yaml</code> in the agent panel.</li>
+</ol>
+</div>
+</div>
+<p style="margin-top:18px">Before either, once per device: clone, create <code>.venv</code>, install <code>requirements.txt</code>, fill <code>.env</code> yourself, and run <code>probe_write.py</code> yourself to prove the login cannot write. The numbers-only path, <code>.venv/bin/python scripts/recon.py config/giftcard_dbx.yaml</code>, needs no AI at all.</p>
+</div></section>
+
+<section class="band" id="run"><div class="wrap">
+<h2>One run, step by step, on the real gift card tables</h2>
+<p class="kick">These are the seven steps of <code>SKILL.md</code>, with what happened in the blind run on 4 December 2026 against <code>workspace.recon_poc.pos_src</code> and <code>proc_tgt</code>.</p>
+<ol class="steps">
+<li><div><p><b>Measure.</b> The agent runs <code>recon.py config/giftcard_dbx.yaml --out reports/proc_tgt_2026-12-04.json</code>. Python sends about 16 read-only queries (more columns, more queries) and prints JSON.</p><p class="note">Result: FAIL. 25,500 against 23,750 rows; 1,729 missing, 0 extra; 23,251 compared; 259 keys skipped as duplicate; amount: 617 different, 451 decimal_shift, 28 rounding; timestamp: 22,538 same day different time, 713 different.</p></div></li>
+<li><div><p><b>Stop on error.</b> If the script fails (no <code>.env</code>, wrong table name), the agent shows the error and stops. It never fills in numbers itself.</p></div></li>
+<li><div><p><b>Pass is short.</b> On PASS it writes a one-paragraph summary and goes straight to the report.</p></div></li>
+<li><div><p><b>Investigate a fail.</b> It ran <code>git log -p</code> on the code path, <code>history.py workspace.recon_poc.proc_raw</code> (one version: a CREATE OR REPLACE TABLE AS SELECT writing 23,750 rows, so nothing was lost inside Databricks), noted there was no run log, then ran 21 filter checks: by status, transaction type, each terminal, last day, night hours, amount band, factor of 10 and 100, sign flip.</p><p class="note">Conclusions: missing rows spread evenly across every slice, so no pipeline rule drops them (Likely: the processor file was incomplete). Decimal shifts only in one transaction type, both directions (Likely). 617 amount differences fit no pattern (Unknown). Columns left out of the view: Confirmed from the SQL file.</p></div></li>
+<li><div><p><b>Write findings.</b> <code>reports/proc_tgt_2026-12-04_findings.json</code>: a manager summary, six findings each with cause, label, evidence and proof SQL, six recommendations, and the evidence trail.</p></div></li>
+<li><div><p><b>Build the report.</b> <code>make_doc.py</code> merges the numbers JSON and the findings JSON into <code>reports/proc_tgt_2026-12-04.docx</code>.</p></div></li>
+<li><div><p><b>Reply.</b> Verdict, top three findings, path to the document.</p></div></li>
+</ol>
+<h3>The same procedure on a pipeline with a known answer</h3>
+<p><code>make_demo_pipeline.py</code> builds a small pipeline with real Git commits, a scheduler run log and three planted bugs, and prints the answer key only to the person. A fresh agent session, given nothing but <code>/reconcile config/demo_pipeline.yaml --duckdb demo/demo.duckdb</code>, named all three: 25 missing rows from commit <code>12a7791</code> (<code>WHERE amount &gt;= 1</code>), 4,990 decimal shifts from commit <code>230d5f3</code> (CARD amounts times 100), and 714 duplicate keys from run 105, a manual retry that appended one day again. It ruled out the two README-only commits, including <code>c3bdab0</code>, which no run ever deployed.</p>
+</div></section>
+
+<section class="band" id="connect"><div class="wrap">
+<h2>It connects as a service principal that can only read</h2>
+<p class="kick">The connection is plain Python, in <code>databricks_runner()</code> at <code>scripts/recon.py:134</code>. The AI never sees the secret: it is read from <code>.env</code> inside the Python process.</p>
+<ul class="chain">
+<li><b>.env</b>Host, warehouse HTTP path, client id and secret. Written by you, never committed, never read by the agent.</li>
+<li><b>load_env()</b><code>recon.py:125</code> copies those lines into environment variables.</li>
+<li><b>OAuth token</b>The Databricks SDK swaps client id and secret for a short-lived token with scope <code>sql:read:restricted-query</code>.</li>
+<li><b>sql.connect()</b><code>databricks-sql-connector</code> opens an HTTPS session to the warehouse at the host and HTTP path.</li>
+<li><b>SQL warehouse</b>The Serverless Starter Warehouse runs each query. The service principal has Can use on it.</li>
+<li><b>Unity Catalog</b>Checks grants: USE CATALOG <code>workspace</code>, USE SCHEMA and SELECT on <code>workspace.recon_poc</code>. Nothing else.</li>
+</ul>
+<div class="cols">
+<div>
+<h3>The key lines</h3>
+<pre><code>cfg = Config(host=f"https://{host}",
+             client_id=os.environ["DATABRICKS_CLIENT_ID"],
+             client_secret=os.environ["DATABRICKS_CLIENT_SECRET"],
+             scopes="sql:read:restricted-query")
+auth = {"credentials_provider": lambda: oauth_service_principal(cfg)}
+conn = sql.connect(server_hostname=host,
+                   http_path=os.environ["DATABRICKS_HTTP_PATH"], **auth)
+
+def run(query):
+    with conn.cursor() as cur:
+        cur.execute(read_only(query))   # refuses anything but SELECT, WITH, DESCRIBE
+        return [tuple(r) for r in cur.fetchall()]</code></pre>
+</div>
+<div>
+<h3>Terms to know</h3>
+<p><b>Service principal:</b> a machine identity, <code>recon-agent-readonly</code>, separate from any person. It can be audited and switched off on its own.</p>
+<p><b>OAuth M2M:</b> machine-to-machine login with a client id and secret, giving tokens that expire after about an hour.</p>
+<p><b>HTTP path:</b> the address of one SQL warehouse, from its Connection details tab.</p>
+<p><b>Audit trail:</b> SQL Warehouses, Query History, filtered by the service principal, lists every query the agent sent.</p>
+<p><b>Offline mode:</b> <code>--duckdb file</code> swaps the runner for a local DuckDB file opened read-only. Same <code>reconcile()</code>, same SQL.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="checks"><div class="wrap">
+<h2>The checks are a handful of SQL queries that return only counts</h2>
+<p class="kick">All of them are built in <code>reconcile()</code> at <code>scripts/recon.py:55</code> from the config file. Shown here for the demo config: source <code>demo_src</code>, target <code>demo_tgt</code>, key <code>txn_id</code>, columns <code>txn_date</code> (date), <code>type</code>, <code>amount</code> (number), <code>store_id</code>.</p>
+<h3>1. Schema, from DESCRIBE on each side (line 66)</h3>
+<p>Column names and types are compared: columns only in source, only in target, and type changes. If a key or configured column is missing on one side, the run stops with FAIL and the reason.</p>
+<h3>2. Profile counts, one query per side (line 75)</h3>
+<pre><code>SELECT COUNT(*),
+       COUNT(DISTINCT amount), SUM(CASE WHEN amount IS NULL THEN 1 ELSE 0 END),
+       SUM(TRY_CAST(amount AS DECIMAL(38,6))),
+       ...the same three for every configured column
+FROM (SELECT * FROM demo_src WHERE 1=1) x
+
+SELECT COUNT(*) FROM (SELECT txn_id FROM ... GROUP BY txn_id HAVING COUNT(*) &gt; 1) d   -- duplicate keys</code></pre>
+<h3>3. Missing and extra keys (line 96)</h3>
+<pre><code>WITH s0 AS (SELECT * FROM demo_src WHERE 1=1), t0 AS (SELECT * FROM demo_tgt WHERE 1=1)
+SELECT COUNT(*) FROM s0 s
+WHERE NOT EXISTS (SELECT 1 FROM t0 t WHERE s.txn_id IS NOT DISTINCT FROM t.txn_id)</code></pre>
+<p>Swap the two sides for extra in target. <code>IS NOT DISTINCT FROM</code> treats two NULL keys as equal.</p>
+<h3>4. Value comparison, only where the key is unique on both sides (line 101)</h3>
+<p>If a key appears twice, joining would multiply rows and inflate every count, so those keys are skipped and counted as <code>keys_skipped_as_duplicate</code>. For each configured column, every compared row gets one label from a CASE expression (built by <code>label()</code> at line 24). The first rule that fits wins:</p>
+<ul class="ladder">
+<li><code>match</code><span>Equal, including both NULL. Not reported.</span></li>
+<li><code>missing_value</code><span>One side is NULL and the other is not. This is the null-handling check.</span></li>
+<li><code>rounding</code><span>Numbers within the tolerance (0.01).</span></li>
+<li><code>decimal_shift</code><span>One number is 10 or 100 times the other: a units or scale bug.</span></li>
+<li><code>unreadable_date</code><span>A date column that will not convert to a date on one side: a format problem.</span></li>
+<li><code>same_day_different_time</code><span>Same date, different time: usually processing lag or a time zone.</span></li>
+<li><code>case_or_spaces</code><span>Equal after LOWER and TRIM: a cleansing rule.</span></li>
+<li><code>different</code><span>Anything else. The agent investigates these.</span></li>
+</ul>
+<h3>5. Verdict (line 119)</h3>
+<p>PASS only when both profiles are identical, nothing is missing or extra, and no column has a mismatch. Otherwise FAIL.</p>
+<p class="note">Why counts only: the queries return numbers like 1,729, never a transaction id or amount. So the model, and the company the model belongs to, never receives row values from the tables.</p>
+</div></section>
+
+<section class="band" id="investigate"><div class="wrap">
+<h2>Causes are proven with numbers, not guessed from dates</h2>
+<p class="kick">A commit near the failure date is not proof. The skill makes the agent show that a change explains exactly the rows that are wrong.</p>
+<div class="cols">
+<div>
+<h3>Three sources of history</h3>
+<p><b>Code:</b> <code>git -C &lt;code_path&gt; log -p -n 15</code> shows the last 15 commits and their diffs.</p>
+<p><b>Table:</b> <code>history.py</code> runs <code>DESCRIBE HISTORY</code> and shows each Delta version: when, which operation (write, merge, append), how many rows, which job.</p>
+<p><b>Scheduler:</b> the <code>run_log</code> file: when each run happened, which commit it deployed, full refresh or append, rows written, who triggered it.</p>
+<h3>The timeline rule</h3>
+<p>A commit only matters if a run deployed it before the target was last written. In the demo, the last commit was never deployed, so the agent excluded it.</p>
+</div>
+<div>
+<h3>Filter checks</h3>
+<p>For each suspected cause the agent copies the config, adds a filter that isolates the suspect rows, runs <code>recon.py</code> on it, then runs the opposite filter. If the problem is entirely inside the filter and absent outside it, the numbers support the cause. Example: if CARD amounts are suspected, <code>filter: type = 'CARD'</code> should hold all the decimal shifts and <code>type &lt;&gt; 'CARD'</code> none. About ten checks per run, because each re-runs every query.</p>
+<h3>Labels</h3>
+<p><span class="tag tc">Confirmed</span> a specific commit or run explains it and a filter check shows the problem is exactly those rows.</p>
+<p><span class="tag tl">Likely</span> it fits the evidence but is not proven with both.</p>
+<p><span class="tag tu">Unknown</span> nothing fits. This is an acceptable answer.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="report"><div class="wrap">
+<h2>The Word report gives the numbers by code and the explanation by AI</h2>
+<p class="kick"><code>make_doc.py</code> copies every number from the result JSON. The AI's text comes from the findings JSON. So a number in the report cannot be invented.</p>
+<div class="cols">
+<ol>
+<li>Verdict banner, PASS or FAIL</li>
+<li>Summary for managers and key numbers</li>
+<li>What was compared: tables, key, filter, mode</li>
+<li>Counts side by side, with differences shaded</li>
+<li>Schema differences</li>
+<li>Mismatches per column, with what each category means</li>
+<li>Findings, shaded by label</li>
+<li>Recommendations, most important first</li>
+<li>Investigation evidence: the timeline and each check</li>
+<li>Proof SQL for each finding, and how to read the report</li>
+</ol>
+<div class="panel">
+<h3>Three files per run, in reports/</h3>
+<p><code>&lt;table&gt;_&lt;date&gt;.json</code>: the numbers from <code>recon.py</code>.</p>
+<p><code>&lt;table&gt;_&lt;date&gt;_findings.json</code>: the agent's explanations.</p>
+<p><code>&lt;table&gt;_&lt;date&gt;.docx</code>: the report.</p>
+<p class="note">Reports stay on the machine that ran them and are not in Git, because they describe your data. You can rebuild the document from the two JSON files without any AI.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="guardrails"><div class="wrap">
+<h2>Six layers keep it read-only and honest</h2>
+<p class="kick">Any one layer would stop a write. They are stacked so a mistake in one does not matter.</p>
+<ul class="layers">
+<li><b>1. Read-only login</b><span>The service principal has only USE and SELECT grants. Proven by <code>probe_write.py</code>, which you run: it tries to create a table and must print <code>PASS: read-only</code>.</span></li>
+<li><b>2. Read-only OAuth scope</b><span>The secret was issued with scope <code>sql:read:restricted-query</code>, so even a wider grant would not allow writes.</span></li>
+<li><b>3. Query guard in code</b><span><code>read_only()</code> at <code>recon.py:17</code> refuses anything not starting with SELECT, WITH or DESCRIBE, and anything containing a semicolon. <code>safe()</code> at line 8 rejects table or column names that are not plain identifiers. A test checks that every query sent passes the guard.</span></li>
+<li><b>4. Tool permissions</b><span>Only our scripts, pytest and git log run without asking. Reading <code>.env</code> or <code>data/</code> and running <code>probe_write.py</code> are denied. Anything else needs your approval.</span></li>
+<li><b>5. Aggregates only</b><span>Scripts return counts and sums, never rows, so no row values reach the model provider.</span></li>
+<li><b>6. A person reviews</b><span>Every cause carries a label and a proof query. The agent recommends; people decide.</span></li>
+</ul>
+<p class="note" style="margin-top:14px">What does reach the model: table and column names, counts and sums, Git diffs of the pipeline code, Delta history metadata and the run log. Claude Code sends this to Anthropic; Antigravity to Google. Security approval is still pending (item 6 in SIGNOFF.md).</p>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+<h2>The codebase is small: four scripts do the work</h2>
+<p class="kick">About 540 lines of Python in total, and recon.py, the core, is 170. Everything else is instructions, configs and docs.</p>
+<div class="tbl">
+<table class="stack">
+<thead><tr><th>File</th><th>Role</th><th>Read these parts</th></tr></thead>
+<tbody>
+<tr><td><code>scripts/recon.py</code></td><td>The measuring engine. Builds and runs every check, prints JSON.</td><td><code>safe</code> :8, <code>read_only</code> :17, <code>label</code> :24 (categories), <code>column_types</code> :46, <code>reconcile</code> :55 (schema :66, counts :75, missing :96, unique pairs :101, mismatches :111, verdict :119), <code>load_env</code> :125, <code>databricks_runner</code> :134, command line :157</td></tr>
+<tr><td><code>scripts/history.py</code></td><td>Delta history for one table, without user names.</td><td>Line 5: <code>DESCRIBE HISTORY ... LIMIT 20</code></td></tr>
+<tr><td><code>scripts/make_doc.py</code></td><td>Builds the Word report from the two JSON files.</td><td><code>num</code> :32 (number format), <code>diff</code> :46, <code>table</code> :62, <code>build</code> :77 (all sections)</td></tr>
+<tr><td><code>scripts/make_demo_pipeline.py</code></td><td>Builds the test pipeline with commits, run log and planted bugs.</td><td>The three SQL versions at the top; answer key printed at the end</td></tr>
+<tr><td><code>scripts/make_test_data.py</code></td><td>Turns the PaySim download into a DuckDB test file with planted defects.</td><td>Offline testing only</td></tr>
+<tr><td><code>scripts/probe_write.py</code></td><td>Proves the login cannot write. Run by a person only.</td><td>Tries CREATE TABLE twice, expects both to fail</td></tr>
+<tr><td><code>config/*.yaml</code></td><td>One file per table pair.</td><td><code>source</code>, <code>target</code>, <code>keys</code>, <code>columns</code> (number, date or string), <code>tolerance</code>, optional <code>filter</code>, <code>code_path</code>, <code>run_log</code>, <code>history_table</code></td></tr>
+<tr><td><code>AGENTS.md</code>, <code>CLAUDE.md</code></td><td>Standing rules for the agent. CLAUDE.md just imports AGENTS.md.</td><td>Read-only, allowed commands, never read .env, numbers only from scripts, labels</td></tr>
+<tr><td><code>.claude/skills/reconcile/SKILL.md</code></td><td>The /reconcile procedure. Identical copy in <code>.agents/skills/</code> for Antigravity.</td><td>Steps 1 to 7</td></tr>
+<tr><td><code>.claude/settings.json</code></td><td>Claude Code permissions: allow and deny lists.</td><td>Whole file, 17 lines</td></tr>
+<tr><td><code>tests/</code></td><td>7 pytest tests on DuckDB with planted defects.</td><td><code>test_finds_each_kind_of_defect</code>, <code>test_only_read_queries_are_sent</code></td></tr>
+<tr><td><code>sql/setup_poc.sql</code></td><td>Creates the gift card tables and view in Databricks. Run once by a person.</td><td>The view <code>proc_tgt</code> renames processor columns</td></tr>
+<tr><td><code>README.md</code>, <code>SIGNOFF.md</code></td><td>Setup on a new device; what was verified and what needs approval.</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<h3>A config file is all a new table pair needs</h3>
+<pre><code>source: demo_src
+target: demo_tgt
+keys: [txn_id]
+tolerance: 0.01
+code_path: demo/pipeline          # the pipeline repo that builds the target
+run_log: demo/run_log.jsonl       # the scheduler's execution history
+columns:
+  txn_date: date
+  type: string
+  amount: number
+  store_id: string</code></pre>
+<p>When names differ between the two sides, make a view that renames the target's columns, as <code>proc_tgt</code> does for <code>proc_raw</code>, and point the config at the view.</p>
+</div></section>
+
+<section class="band" id="commands"><div class="wrap">
+<h2>The commands you will use</h2>
+<p class="kick">Run from the project folder. On Windows use <code>.venv\Scripts\python</code>.</p>
+<div id="cmds"></div>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<h2>What it does not do yet</h2>
+<p class="kick">Say these before anyone asks.</p>
+<ul>
+<li><b>Hive is not covered.</b> Set aside for now. Adding it means a second runner function that sends the same SQL to Hive, or comparing Hive data after it lands in Databricks.</li>
+<li><b>Aggregation is totals only.</b> No built-in group-by breakdown; the agent's filter checks do the drill-down by hand.</li>
+<li><b>Rows with duplicate keys get no value check.</b> They are counted and reported. A wider key, such as transaction_id plus type, fixes it.</li>
+<li><b>Timestamp lag always fails the gift card check.</b> A tolerance for same-day lag would stop normal delay from failing it.</li>
+<li><b>Not tested at scale.</b> Largest run: 25,500 rows. The SQL is set-based and runs in the warehouse, but cost and time on large tables are not measured.</li>
+<li><b>No live scheduler integration.</b> Databricks Jobs or Airflow history would replace the run-log file.</li>
+<li><b>Effort saving not measured.</b> Time a manual reconciliation against an agent run.</li>
+<li><b>Security approval pending,</b> and Antigravity has not been tried end to end. Python 3.9 is past end of life; use 3.11 or newer on new machines.</li>
+</ul>
+</div></section>
+
+<section class="band qa" id="qa"><div class="wrap">
+<h2>Questions your manager is likely to ask</h2>
+<p class="kick">Short answers you can give, with the reason behind each.</p>
+<div id="qas"></div>
+</div></section>
+</main>
+
+<footer class="band note"><div class="wrap">Built from the code at commit f7965a9 and the runs of 4 December 2026. Line numbers refer to that commit.</div></footer>
+
+<script>
+{
+const cmds=[
+["Full agent on Databricks","/reconcile config/giftcard_dbx.yaml"],
+["Full agent offline","/reconcile config/paysim.yaml --duckdb data/paysim.duckdb"],
+["Root-cause demo, step 1",".venv/bin/python scripts/make_demo_pipeline.py demo"],
+["Root-cause demo, step 2","/reconcile config/demo_pipeline.yaml --duckdb demo/demo.duckdb"],
+["Numbers only, no AI",".venv/bin/python scripts/recon.py config/giftcard_dbx.yaml"],
+["Delta history of a table",".venv/bin/python scripts/history.py workspace.recon_poc.proc_raw"],
+["Rebuild a report, no AI",".venv/bin/python scripts/make_doc.py config/giftcard_dbx.yaml reports/proc_tgt_2026-12-04.json reports/proc_tgt_2026-12-04_findings.json reports/proc_tgt_2026-12-04.docx"],
+["Prove the login is read-only (you only)",".venv/bin/python scripts/probe_write.py"],
+["Tests (expect 7 passed)",".venv/bin/pytest -q"]
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('cmds').innerHTML=cmds.map((c,i)=>`<div class="cmd"><span>${esc(c[0])}</span><code id="c${i}">${esc(c[1])}</code><button class="cp" data-i="${i}" type="button">Copy</button></div>`).join('');
+document.getElementById('cmds').addEventListener('click',async e=>{
+const b=e.target.closest('button.cp');if(!b)return;
+try{await navigator.clipboard.writeText(cmds[b.dataset.i][1]);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}
+setTimeout(()=>{b.textContent='Copy'},1600)});
+const qa=[
+["Can it change or delete our data?","No. The login only has SELECT grants, its OAuth secret has a read-only scope, and the code refuses any statement that is not SELECT, WITH or DESCRIBE. A write test, run by a person, failed as expected and printed PASS: read-only. Any one of these would stop a write on its own."],
+["Does our data go to Anthropic or Google?","Row values do not. The scripts return counts and sums only. The model does see table and column names, the counts, the pipeline code diffs and table history metadata. Which provider receives that depends on the tool: Anthropic for Claude Code, Google for Antigravity. That is why security approval is still open."],
+["Can the AI make up numbers?","Not in the report. Python computes every number and make_doc.py copies them from the JSON into the document by code. The AI writes only the explanation, and its rules require every number it mentions to come from a script run in that session. Each finding also has a SQL query anyone can run to check it."],
+["How do we know the results are right?","Three ways. The gift card numbers matched the build guide's expected values and hand-written SQL. On PaySim data with 7 planted defects it found all 7. On a demo pipeline with 3 planted bugs and 2 decoy commits, a fresh session named the right commit or run for all 3 and ruled out the decoys."],
+["Why use AI at all? Why not just SQL scripts?","The SQL part is scripts, and it runs without AI. The slow manual part of reconciliation is working out why: reading commits, table history and run logs, forming a theory, and testing it on slices of the data. That is what the AI does, and then it writes the report."],
+["What does Confirmed mean, versus Likely?","Confirmed needs two things: a specific commit or run that explains the problem, and a filter check showing the problem is exactly the rows that change touches. Likely means the evidence fits but one of those is missing. Unknown means nothing fits, and the agent is told that Unknown is an acceptable answer."],
+["What does it take to add a new table?","One YAML config: source, target, key columns, the columns to compare and their kind, and optionally where the pipeline code and run log are. If column names differ, a view that renames them. No code changes."],
+["Can it run every night by itself?","The numbers part can be scheduled today as a plain Python job. The investigation is run by a person in Claude Code or Antigravity today. Running the full agent on a schedule is possible but would need its own security review."],
+["Will it work on big tables?","Not tested yet: the largest run was 25,500 rows. All work happens inside the Databricks warehouse as set-based SQL, so it should scale with the warehouse, but each filter check re-runs every query, so warehouse cost should be measured on a real table first."],
+["What about Hive?","Set aside for this phase. The same comparison logic can take a second connection, so adding Hive is a new runner function, not a redesign."],
+["What happens if something goes wrong mid-run?","If a script fails, the agent shows the error and stops. It does not guess. All output files are in reports/ and can be rebuilt; nothing in Databricks is touched."],
+["How much does a run cost?","Not measured yet. Costs are the model usage for the session and warehouse time for about a dozen queries per check, times roughly ten checks. Measure one run before any wider rollout."]
+];
+document.getElementById('qas').innerHTML=qa.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('');
+}
+</script>
+</body>
+</html>
